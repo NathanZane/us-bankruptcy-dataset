@@ -1,20 +1,20 @@
 table,column,type,description,name_in_audit_archive
 company_months,cik,string,"SEC Central Index Key, 10 digits with leading zeros. Joins to companies.cik.",
 company_months,month_end,date,Observation date (calendar month end). Features use only filings publicly available by this date.,cutoff_date
-company_months,split,string,"train (2010-01 to 2017-09), validation (2019-01 to 2020-09), test (2022-01 to 2025-06) or refit_only. The gaps are deliberate buffers so that labels of one split are known before the next begins.",
-company_months,in_final_refit,bool,True for rows usable to refit a chosen model on all pre-test data (through 2021-12). Overlaps train and validation; never add it to them.,
-company_months,bankrupt_within_12m,int,"Label. 1 if the company filed a bankruptcy petition (Chapter 7, 11 or 15) within the 12 calendar months after month_end, else 0.",no_floor_analysis_label
+company_months,split,string,"train (2010-01 to 2017-09), validation (2019-01 to 2020-09), test (2022-01 to 2025-06) or refit_only (2017-10 to 2018-12, plus a few train-period rows whose label was confirmed only after the training cut-off of 2018-12-31). The gaps are deliberate buffers so that labels of one split are known before the next begins. Not a feature.",
+company_months,in_final_refit,bool,True for rows usable to refit a chosen model on all pre-test data: months up to 2020-09 whose label was known by 2021-12-31. Overlaps train and validation; never add it to them. Not a feature.,
+company_months,bankrupt_within_12m,int,"Label. 1 if the company itself filed a bankruptcy petition (Chapter 7, 11 or 15) within the 12 calendar months after month_end, else 0. A petition by a subsidiary alone does not count.",no_floor_analysis_label
 company_months,log_total_assets,float,"Natural log of total assets in USD (XBRL: Assets), latest balance sheet.",ln_assets_usd
 company_months,liabilities_to_assets,float,"Total liabilities / total assets, latest balance sheet (XBRL: Liabilities, Assets).",liabilities_to_assets
 company_months,cash_to_assets,float,"Cash and cash equivalents / total assets, latest balance sheet (XBRL: CashAndCashEquivalentsAtCarryingValue). Excludes restricted cash.",cash_to_assets
 company_months,working_capital_to_assets,float,"(Current assets - current liabilities) / total assets, latest balance sheet (XBRL: AssetsCurrent, LiabilitiesCurrent).",working_capital_to_assets
 company_months,current_ratio,float,"Current assets / current liabilities, latest balance sheet (XBRL: AssetsCurrent, LiabilitiesCurrent).",current_ratio
 company_months,equity_to_assets,float,"Stockholders' equity attributable to the parent / total assets, latest balance sheet (XBRL: StockholdersEquity). Excludes noncontrolling interests.",parent_equity_to_assets
-company_months,negative_equity,int,"1 if stockholders' equity attributable to the parent (XBRL: StockholdersEquity) is negative, else 0.",negative_parent_equity_flag
+company_months,negative_equity,int,"1 if stockholders' equity attributable to the parent (XBRL: StockholdersEquity) is negative, else 0. Missing when the item is not reported.",negative_parent_equity_flag
 company_months,net_income_to_assets,float,Annual net income attributable to the parent (XBRL: NetIncomeLoss) / closing total assets of the same annual report.,annual_net_income_parent_to_assets
 company_months,operating_margin,float,"Annual operating income (XBRL: OperatingIncomeLoss) / annual revenue, latest annual report.",annual_operating_margin
 company_months,operating_cash_flow_to_assets,float,Annual net cash from operating activities (XBRL: NetCashProvidedByUsedInOperatingActivities) / closing total assets of the same annual report.,annual_operating_cfo_to_assets
-company_months,net_loss,int,"1 if annual net income attributable to the parent (XBRL: NetIncomeLoss) is negative, else 0.",annual_loss_flag_parent_income
+company_months,net_loss,int,"1 if annual net income attributable to the parent (XBRL: NetIncomeLoss) is negative, else 0. Missing when the item is not reported.",annual_loss_flag_parent_income
 company_months,capex_to_assets,float,"Annual payments to acquire property, plant and equipment (XBRL: PaymentsToAcquirePropertyPlantAndEquipment) / closing total assets of the same annual report.",annual_ppe_capex_payments_to_assets
 company_months,revenue_usd,float,"Annual revenue in USD, latest annual report (XBRL: Revenues, SalesRevenueNet or RevenueFromContractWithCustomer..., chosen by a fixed rule).",annual_revenue_usd
 company_months,interest_expense_usd,float,"Annual gross interest expense in USD, latest annual report (XBRL: InterestExpense). Often not reported separately.",annual_interest_expense_usd
@@ -26,21 +26,19 @@ company_months,annual_accession,string,SEC accession number of the annual report
 company_months,annual_period_end,date,Fiscal year end of that annual report.,
 company_months,annual_available_date,date,First date that annual report is treated as public.,
 company_months,bankruptcy_event_id,string,"For label = 1: the event(s) in bankruptcy_events that make the row positive, separated by ';'. Outcome information: never use as a feature.",
-company_months,first_seen_in_test,bool,Test rows only: True if the company has no row in the final-refit data.,
+company_months,first_seen_in_test,bool,Test rows only: True if the company has no row in the final-refit data. Not a feature.,
 companies,cik,string,"SEC Central Index Key, 10 digits.",
-companies,company_name,string,"Company name in the SEC submissions snapshot. This is the latest name, not the name at each month_end.",
+companies,company_name,string,"Company name in the SEC submissions snapshot (October 2026). This is the latest name of the SEC registrant number, not the name at each month_end; after a reorganisation or a reuse of the number it can differ from the name used in the panel years. See former_names.",
 companies,former_names,string,"Earlier names recorded by the SEC, separated by ';'.",
 companies,sic,string,"Standard Industrial Classification code in the SEC snapshot (latest, not point-in-time).",
 companies,sic_description,string,SEC description of the SIC code.,
 companies,state_of_incorporation,string,State or country code of incorporation in the SEC snapshot.,
 companies,fiscal_year_end,string,Fiscal year end as MMDD.,
-companies,tickers,string,"Ticker symbols in the SEC snapshot, separated by ';'. Empty for most delisted companies.",
-companies,exchanges,string,"Exchanges in the SEC snapshot, separated by ';'.",
+companies,tickers,string,"Ticker symbols in the SEC snapshot (October 2026), separated by ';'. Empty for most companies that have since been delisted, including most that went bankrupt: outcome-related, never use as a feature.",
+companies,exchanges,string,"Distinct exchanges in the SEC snapshot (October 2026), separated by ';'. Outcome-related in the same way as tickers.",
 companies,first_month,date,First month_end of the company in company_months.,
-companies,last_month,date,Last month_end of the company in company_months.,
-companies,n_months,int,Number of rows in company_months.,
-companies,n_positive_months,int,Number of rows with bankrupt_within_12m = 1.,
-companies,n_bankruptcy_events,int,Number of rows for this cik in bankruptcy_events.,
+companies,last_month,date,Last month_end of the company in company_months. Outcome-related (a company leaves the panel when it goes bankrupt): never use as a feature.,
+companies,n_months,int,Number of rows in company_months. Outcome-related: never use as a feature.,
 bankruptcy_events,event_id,string,Event identifier. Referenced by company_months.bankruptcy_event_id.,
 bankruptcy_events,episode_id,string,Groups events that belong to the same bankruptcy episode.,
 bankruptcy_events,cik,string,SEC Central Index Key of the company the event is recorded for.,
@@ -53,8 +51,8 @@ bankruptcy_events,chapter,string,"US Bankruptcy Code chapter: 7, 11 or 15.",
 bankruptcy_events,court,string,Court as reported.,
 bankruptcy_events,jurisdiction,string,Jurisdiction as reported.,
 bankruptcy_events,case_number,string,Case number as reported in the source.,
-bankruptcy_events,source_filing_date,date,Filing date of the SEC document used as evidence.,
-bankruptcy_events,source_url,string,URL of that document on sec.gov.,
+bankruptcy_events,source_filing_date,date,"Filing date of the SEC document used as evidence. Where the review did not record it, the filing date of the first supporting accession.",
+bankruptcy_events,source_url,string,"URL of the document used as evidence, almost always on sec.gov. Where the review did not record a document URL, the EDGAR index page of the first supporting accession.",
 bankruptcy_events,source_accessions,string,"SEC accession numbers of all supporting documents, separated by ';'.",
 bankruptcy_events,used_in_labels,bool,True if at least one company_months row is positive because of this event.,
 bankruptcy_events,company_in_company_months,bool,True if the cik has rows in company_months.,
