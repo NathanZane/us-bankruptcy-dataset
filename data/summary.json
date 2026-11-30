@@ -1,0 +1,84 @@
+{
+  "company_months": {
+    "rows": 159972,
+    "companies": 3843,
+    "first_month": "2010-01-31",
+    "last_month": "2025-06-30",
+    "positive_rows": 2092
+  },
+  "train_validation_test": {
+    "rows": 153369,
+    "companies": 3827,
+    "positive_rows": 2041
+  },
+  "splits": {
+    "refit_only": {
+      "rows": 6603,
+      "companies": 1206,
+      "positive_rows": 51,
+      "positive_companies": 15,
+      "first_month": "2017-10-31",
+      "last_month": "2018-12-31"
+    },
+    "test": {
+      "rows": 74677,
+      "companies": 2729,
+      "positive_rows": 1212,
+      "positive_companies": 136,
+      "first_month": "2022-01-31",
+      "last_month": "2025-06-30"
+    },
+    "train": {
+      "rows": 65389,
+      "companies": 1904,
+      "positive_rows": 589,
+      "positive_companies": 70,
+      "first_month": "2010-01-31",
+      "last_month": "2017-09-30"
+    },
+    "validation": {
+      "rows": 13303,
+      "companies": 1435,
+      "positive_rows": 240,
+      "positive_companies": 37,
+      "first_month": "2019-01-31",
+      "last_month": "2020-09-30"
+    }
+  },
+  "final_refit": {
+    "rows": 85295,
+    "positive_rows": 880
+  },
+  "missing_share": {
+    "log_total_assets": 0.0,
+    "liabilities_to_assets": 0.0,
+    "cash_to_assets": 0.0981,
+    "working_capital_to_assets": 0.0313,
+    "current_ratio": 0.0313,
+    "equity_to_assets": 0.2857,
+    "negative_equity": 0.2857,
+    "net_income_to_assets": 0.2356,
+    "operating_margin": 0.4619,
+    "operating_cash_flow_to_assets": 0.2887,
+    "net_loss": 0.2341,
+    "capex_to_assets": 0.4405,
+    "revenue_usd": 0.3811,
+    "interest_expense_usd": 0.6239
+  },
+  "companies": {
+    "rows": 3843,
+    "with_name": 3843,
+    "with_sic": 3842
+  },
+  "bankruptcy_events": {
+    "rows": 929,
+    "used_in_labels": 251,
+    "episodes_used_in_labels": 251,
+    "by_chapter": {
+      "11": 846,
+      "7": 73,
+      "15": 6,
+      "not recorded": 4
+    }
+  }
+}
