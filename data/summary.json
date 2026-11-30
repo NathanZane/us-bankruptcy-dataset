@@ -1,35 +1,43 @@
 {
+  "updates_to_audit_package": {
+    "rows_before_updates": 159972,
+    "rows_after_updates": 191247,
+    "rows_removed": 8,
+    "rows_added": 31283,
+    "rows_added_by_new_cover_pages": 18788,
+    "rows_added_by_longer_confirmation_window_only": 12495
+  },
   "company_months": {
-    "rows": 159972,
-    "companies": 3843,
+    "rows": 191247,
+    "companies": 3873,
     "first_month": "2010-01-31",
     "last_month": "2025-06-30",
-    "positive_rows": 2092
+    "positive_rows": 2340
   },
   "train_validation_test": {
-    "rows": 153369,
-    "companies": 3827,
-    "positive_rows": 2041
+    "rows": 174519,
+    "companies": 3860,
+    "positive_rows": 2172
   },
   "splits": {
     "refit_only": {
-      "rows": 6603,
-      "companies": 1206,
-      "positive_rows": 51,
-      "positive_companies": 15,
-      "first_month": "2017-10-31",
+      "rows": 16728,
+      "companies": 1407,
+      "positive_rows": 168,
+      "positive_companies": 27,
+      "first_month": "2017-08-31",
       "last_month": "2018-12-31"
     },
     "test": {
-      "rows": 74677,
-      "companies": 2729,
+      "rows": 80179,
+      "companies": 2731,
       "positive_rows": 1212,
       "positive_companies": 136,
       "first_month": "2022-01-31",
       "last_month": "2025-06-30"
     },
     "train": {
-      "rows": 65389,
+      "rows": 70607,
       "companies": 1904,
       "positive_rows": 589,
       "positive_companies": 70,
@@ -37,48 +45,133 @@
       "last_month": "2017-09-30"
     },
     "validation": {
-      "rows": 13303,
-      "companies": 1435,
-      "positive_rows": 240,
-      "positive_companies": 37,
+      "rows": 23733,
+      "companies": 1759,
+      "positive_rows": 371,
+      "positive_companies": 57,
       "first_month": "2019-01-31",
       "last_month": "2020-09-30"
     }
   },
   "final_refit": {
-    "rows": 85295,
-    "positive_rows": 880
+    "rows": 111068,
+    "positive_rows": 1128
   },
   "missing_share": {
     "log_total_assets": 0.0,
     "liabilities_to_assets": 0.0,
-    "cash_to_assets": 0.0981,
-    "working_capital_to_assets": 0.0313,
-    "current_ratio": 0.0313,
-    "equity_to_assets": 0.2857,
-    "negative_equity": 0.2857,
-    "net_income_to_assets": 0.2356,
-    "operating_margin": 0.4619,
-    "operating_cash_flow_to_assets": 0.2887,
-    "net_loss": 0.2341,
-    "capex_to_assets": 0.4405,
-    "revenue_usd": 0.3811,
-    "interest_expense_usd": 0.6239
+    "cash_to_assets": 0.0988,
+    "working_capital_to_assets": 0.0311,
+    "current_ratio": 0.0311,
+    "equity_to_assets": 0.2842,
+    "negative_equity": 0.2842,
+    "net_income_to_assets": 0.2365,
+    "operating_margin": 0.4708,
+    "operating_cash_flow_to_assets": 0.2947,
+    "net_loss": 0.2351,
+    "capex_to_assets": 0.4422,
+    "revenue_usd": 0.3909,
+    "interest_expense_usd": 0.6219
   },
   "companies": {
-    "rows": 3843,
-    "with_name": 3843,
-    "with_sic": 3842
+    "rows": 3873,
+    "with_name": 3873,
+    "with_sic": 3872
   },
   "bankruptcy_events": {
     "rows": 929,
-    "used_in_labels": 251,
-    "episodes_used_in_labels": 251,
+    "used_in_labels": 269,
+    "episodes_used_in_labels": 269,
     "by_chapter": {
       "11": 846,
       "7": 73,
       "15": 6,
       "not recorded": 4
+    },
+    "used_in_labels_by_chapter": {
+      "11": 247,
+      "7": 21,
+      "15": 1
+    },
+    "of_companies_in_company_months": 310,
+    "without_source_url": 0,
+    "used_in_labels_without_source_url": 0
+  },
+  "rows_by_year": {
+    "2010": {
+      "rows": 1544,
+      "companies": 251,
+      "positive_rows": 0
+    },
+    "2011": {
+      "rows": 5467,
+      "companies": 899,
+      "positive_rows": 56
+    },
+    "2012": {
+      "rows": 9953,
+      "companies": 1039,
+      "positive_rows": 67
+    },
+    "2013": {
+      "rows": 10425,
+      "companies": 1069,
+      "positive_rows": 75
+    },
+    "2014": {
+      "rows": 10853,
+      "companies": 1131,
+      "positive_rows": 134
+    },
+    "2015": {
+      "rows": 11483,
+      "companies": 1194,
+      "positive_rows": 119
+    },
+    "2016": {
+      "rows": 11501,
+      "companies": 1211,
+      "positive_rows": 101
+    },
+    "2017": {
+      "rows": 12627,
+      "companies": 1264,
+      "positive_rows": 53
+    },
+    "2018": {
+      "rows": 13482,
+      "companies": 1367,
+      "positive_rows": 152
+    },
+    "2019": {
+      "rows": 13702,
+      "companies": 1599,
+      "positive_rows": 257
+    },
+    "2020": {
+      "rows": 10031,
+      "companies": 1513,
+      "positive_rows": 114
+    },
+    "2022": {
+      "rows": 22703,
+      "companies": 2320,
+      "positive_rows": 331
+    },
+    "2023": {
+      "rows": 23680,
+      "companies": 2307,
+      "positive_rows": 488
+    },
+    "2024": {
+      "rows": 22759,
+      "companies": 2232,
+      "positive_rows": 315
+    },
+    "2025": {
+      "rows": 11037,
+      "companies": 2067,
+      "positive_rows": 78
     }
   }
 }
