@@ -264,9 +264,10 @@ def main():
         "companies": {"rows": len(co), "with_name": int(co["company_name"].notna().sum()), "with_sic": int(co["sic"].notna().sum())},
         "bankruptcy_events": {"rows": len(ev), "used_in_labels": len(used), "episodes_used_in_labels": used["episode_id"].nunique(), "by_chapter": {str(k): int(v) for k, v in ev["chapter"].fillna("not recorded").value_counts().items()}},
     }
-    (data / "summary.json").write_text(json.dumps(summary, indent=2, default=str) + "\n", encoding="utf-8")
+    # write_bytes, not write_text: Windows would otherwise turn "\n" into "\r\n"
+    (data / "summary.json").write_bytes((json.dumps(summary, indent=2, default=str) + "\n").encode("utf-8"))
     files = sorted(p for p in data.iterdir() if p.name != "SHA256SUMS")
-    (data / "SHA256SUMS").write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in files), encoding="utf-8")
+    (data / "SHA256SUMS").write_bytes("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in files).encode("utf-8"))
     print(json.dumps(summary, indent=1, default=str))
     for p in files:
         print(f"{p.stat().st_size/2**20:7.2f} MiB  {p.name}")
