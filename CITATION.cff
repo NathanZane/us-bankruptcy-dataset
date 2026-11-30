@@ -9,7 +9,7 @@ version: "1.0.0"
 date-released: "2026-11-30"
 repository-code: "https://github.com/NathanZane/us-bankruptcy-dataset"
 url: "https://github.com/NathanZane/us-bankruptcy-dataset"
-license: CC-BY-4.0
+license: CC0-1.0
 keywords:
   - bankruptcy
   - credit risk

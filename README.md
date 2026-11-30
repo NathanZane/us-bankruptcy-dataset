@@ -191,7 +191,7 @@ A separate **audit archive** (about 1.4 GB) is attached to each release for anyo
 
 ## Citation
 
-If you use the dataset, please cite it:
+Credit is not required, but if you use the dataset, please cite it:
 
 ```bibtex
 @misc{us_bankruptcy_dataset,
@@ -205,10 +205,10 @@ If you use the dataset, please cite it:
 
 ## Licence
 
-- Data and documentation: [CC BY 4.0](LICENSE-DATA.md)
+- Data and documentation: [CC0 1.0](LICENSE-DATA.md) (public domain dedication). You can use them for any purpose without asking.
 - Code: [MIT](LICENSE)
 
-The underlying facts come from public SEC filings; see [LICENSE-DATA.md](LICENSE-DATA.md) for what the data licence covers.
+The underlying facts come from public SEC filings; see [LICENSE-DATA.md](LICENSE-DATA.md) for what the dedication covers.
 
 ## Questions and problems
 

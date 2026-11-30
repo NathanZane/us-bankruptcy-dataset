@@ -1,21 +1,25 @@
 # Data licence
 
 The data files in `data/` and in the release assets of this repository, and the
-documentation in `README.md` and `docs/`, are licensed under the
-[Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+documentation in `README.md` and `docs/`, are dedicated to the public domain
+under [Creative Commons Zero 1.0 Universal (CC0 1.0)](https://creativecommons.org/publicdomain/zero/1.0/).
 
-Copyright (c) 2026 NathanZane.
+To the extent possible under law, NathanZane has waived all copyright and
+related or neighbouring rights to the US Bankruptcy Dataset. The full legal text
+is in [`LICENSES/CC0-1.0.txt`](LICENSES/CC0-1.0.txt).
 
-You may share and adapt the data for any purpose, including commercially, as
-long as you give appropriate credit, link to the licence and indicate if changes
-were made. See [Citation](README.md#citation) for how to credit the dataset.
+You may copy, modify and distribute the data for any purpose, including
+commercially, without asking permission. Credit is not legally required, but if
+the dataset is useful to you, please cite it; see [Citation](README.md#citation).
+
+The data is provided as is, with no warranty of any kind.
 
 The code in this repository is licensed separately under the [MIT licence](LICENSE).
 
 ## Scope
 
-This licence covers what this project created: the selection and arrangement of
-the tables, the derived features, the labels and the bankruptcy event
+The dedication covers what this project created: the selection and arrangement
+of the tables, the derived features, the labels and the bankruptcy event
 annotations.
 
 The underlying facts come from documents that companies filed with the U.S.
