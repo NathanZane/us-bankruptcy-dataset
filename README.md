@@ -6,11 +6,11 @@ Each row is one company at one month end. The features use only filings that wer
 
 | | |
 | --- | --- |
-| Rows (company-months) | 191,247 |
+| Rows (company-months) | 191,259 |
 | Companies | 3,873 |
 | Period | January 2010 to June 2025 |
-| Positive rows (bankruptcy within 12 months) | 2,340 (1.2%) |
-| Bankruptcies behind the positive rows | 269 (Chapter 11: 247, Chapter 7: 21, Chapter 15: 1) |
+| Positive rows (bankruptcy within 12 months) | 2,352 (1.2%) |
+| Bankruptcies behind the positive rows | 270 (Chapter 11: 248, Chapter 7: 21, Chapter 15: 1) |
 | Features | 14 financial ratios and amounts |
 | Size | about 7 MB (Parquet) |
 
@@ -18,9 +18,9 @@ Each row is one company at one month end. The features use only filings that wer
 
 | File | Rows | What it is |
 | --- | --- | --- |
-| [`data/company_months.parquet`](data/company_months.parquet) (also `.csv.gz`) | 191,247 | The main table: features, label, split and source filings |
+| [`data/company_months.parquet`](data/company_months.parquet) (also `.csv.gz`) | 191,259 | The main table: features, label, split and source filings |
 | [`data/companies.parquet`](data/companies.parquet) (also `.csv`) | 3,873 | One row per company: name, industry (SIC), state, tickers |
-| [`data/bankruptcy_events.parquet`](data/bankruptcy_events.parquet) (also `.csv`) | 929 | One row per bankruptcy petition found during the review: date, chapter, court, case number, source document. 269 of them produce the positive rows |
+| [`data/bankruptcy_events.parquet`](data/bankruptcy_events.parquet) (also `.csv`) | 931 | One row per bankruptcy petition found: date, chapter, court, case number, source document. 270 of them produce the positive rows |
 | [`docs/data_dictionary.csv`](docs/data_dictionary.csv) | | Every column of every table, with type and description |
 | [`docs/coverage_by_month.csv`](docs/coverage_by_month.csv) | | Rows and positive rows for each month |
 | [`data/summary.json`](data/summary.json) | | The counts quoted in this README, written by the build script |
@@ -106,7 +106,7 @@ python examples/baseline.py
 | Logistic regression | validation | 0.878 | 0.089 |
 | Logistic regression | test | 0.810 | 0.067 |
 | Gradient boosting | validation | 0.838 | 0.108 |
-| Gradient boosting | test | 0.824 | 0.065 |
+| Gradient boosting | test | 0.823 | 0.065 |
 
 A random ranking scores an average precision of about 0.015 on test, the share of positive rows.
 
@@ -114,10 +114,10 @@ A random ranking scores an average precision of about 0.015 on test, the share o
 
 `bankrupt_within_12m` is 1 if the company itself filed a bankruptcy petition under Chapter 7, 11 or 15 of the US Bankruptcy Code within the 12 calendar months after `month_end`, and 0 otherwise.
 
-- A company that goes bankrupt has up to 12 positive rows, one for each month in the year before the petition. Many have fewer, because not every month of that year meets the inclusion rules: 89 of the 269 bankrupt companies have all 12. Count companies or events, not rows, when you report how many bankruptcies a model saw.
+- A company that goes bankrupt has up to 12 positive rows, one for each month in the year before the petition. Many have fewer, because not every month of that year meets the inclusion rules: 90 of the 270 bankrupt companies have all 12. Count companies or events, not rows, when you report how many bankruptcies a model saw.
 - The company's rows stop at the petition. There are no rows for a company during or after its bankruptcy.
 - Only a petition by the SEC registrant counts. A bankruptcy of a subsidiary alone leaves the parent's label at 0, even when the parent reported it in its own filings (for example National CineMedia in 2023).
-- Bankruptcies were identified from the companies' own SEC filings (mainly Form 8-K, Item 1.03) and checked against the source document. The supporting document is in `bankruptcy_events.source_url`.
+- Bankruptcies were identified from the companies' own SEC filings and checked against the source document. The search relied on Form 8-K, Item 1.03 ("Bankruptcy or Receivership"). A petition that a company reported only under other items can be missed; two such petitions were found later and added in version 1.1.0 (see Limitations). The supporting document is in `bankruptcy_events.source_url`.
 - The label covers bankruptcy petitions only. Other credit events (missed payments, distressed exchanges, delistings) are not labelled.
 - A 0 means "no petition was found and the company was still filing reports after the 12 months", not "unknown". Rows where this could not be confirmed are left out.
 - Labels use petitions filed up to June 2026.
@@ -130,7 +130,7 @@ The `split` column gives a ready-made chronological split.
 | --- | --- | --- | --- | --- | --- |
 | `train` | 2010-01 to 2017-09 | 70,607 | 1,904 | 589 | 70 |
 | `validation` | 2019-01 to 2020-09 | 23,733 | 1,759 | 371 | 57 |
-| `test` | 2022-01 to 2025-06 | 80,179 | 2,731 | 1,212 | 136 |
+| `test` | 2022-01 to 2025-06 | 80,191 | 2,731 | 1,224 | 137 |
 | `refit_only` | 2017-10 to 2018-12 | 16,728 | 1,407 | 168 | 27 |
 
 - The gaps between splits are deliberate. A label looks 12 months ahead, so the months just before a split boundary are held out to stop information leaking across it. This is why October 2020 to December 2021 has no rows.
@@ -195,8 +195,8 @@ Coverage grows over time because the evidence used for rule 2 is richer in recen
 | 2018 | 13,482 | 1,367 | 152 |
 | 2019 | 13,702 | 1,599 | 257 |
 | 2020 (to September) | 10,031 | 1,513 | 114 |
-| 2022 | 22,703 | 2,320 | 331 |
-| 2023 | 23,680 | 2,307 | 488 |
+| 2022 | 22,708 | 2,320 | 336 |
+| 2023 | 23,687 | 2,308 | 495 |
 | 2024 | 22,759 | 2,232 | 315 |
 | 2025 (to June) | 11,037 | 2,067 | 78 |
 
@@ -209,7 +209,8 @@ Read these before drawing conclusions.
 - **Not a census.** The dataset does not contain every US listed company, and the rules above are applied to what the SEC filings show. Do not use it to estimate the bankruptcy rate of the whole market.
 - **Coverage is uneven over time.** There are about 250 companies in 2010, 1,000 to 1,400 from 2012 to 2018 and 2,000 to 2,300 from 2022. A cover page that the parser could not read with certainty leaves the company out for that year, so most companies have gaps in their run of months.
 - **Bankruptcies are those found in SEC filings.** A company that stopped filing before it went bankrupt can be missed. The review of each event was AI-assisted, and events were not checked independently against court dockets. In a check against a public list of large bankruptcies, 99 of 101 testable petitions were present and the other two were subsidiary-only cases.
-- **Event details are less reliable than event dates.** In a sample of 30 events the company, date and chapter were right in all 30, but court or case number was missing or could not be confirmed from the cited document in several. 382 events have no case number. A few petitions appear twice in `bankruptcy_events` under different event ids; this does not affect the labels.
+- **A petition reported without Item 1.03 can be missing, and with it positive rows.** The search for petitions relied on Form 8-K, Item 1.03. In December 2026 an audit found two petitions that the companies had reported only under other items: AgileThought, Inc. (28 August 2023) and CEC Entertainment, Inc. (June 2020). Both are in `bankruptcy_events` since version 1.1.0. Such a miss does not turn a positive row into a 0. It removes rows: without a known petition and without a later report, the months before the bankruptcy could not be labelled and were left out (inclusion rule 3). For AgileThought that was 12 months, now included as positive rows. The audit asked a language model which companies it remembered as bankrupt and checked every answer against SEC filings, so it could only find cases the model remembers; it remembered 80% of the bankruptcies already in the dataset. Other petitions of this kind may still be missing.
+- **Event details are less reliable than event dates.** In a sample of 30 events the company, date and chapter were right in all 30, but court or case number was missing or could not be confirmed from the cited document in several. 384 events have no case number. A few petitions appear twice in `bankruptcy_events` under different event ids; this does not affect the labels.
 - **Early years are thin.** 2010 has 251 companies and no positive rows; the train split has 70 bankrupt companies.
 - **Hand-reviewed listing evidence.** For about 1% of rows, mostly in 2018 and 2019, the listing evidence in rule 2 was reviewed case by case instead of being read by the parser. These rows hold 3% of the positive rows (13% in `validation`), because bankruptcy cases were reviewed first.
 - **Company details are a snapshot.** `companies` holds the name, SIC code, state and tickers as the SEC listed them in October 2026, not as they were at each `month_end`. The name is the latest name of the SEC registrant number, which can differ from the name in the panel years. 64 companies in the panel now carry a financial SIC code although they did not at the time.
@@ -228,14 +229,15 @@ Every number can be traced:
 2. `bankruptcy_event_id` links a positive row to `bankruptcy_events`, where `source_url` points to the document that reports the petition and `case_number` and `court` identify the case.
 3. [`scripts/build_release.py`](scripts/build_release.py) shows how these tables are derived from the audit archive, including the consistency checks that run on every build.
 
-A separate **audit archive** (about 1.4 GB) is attached to each release for anyone who wants to go deeper. It holds the full candidate frame of 4.1 million company-months with the reason each one was included or excluded, the raw financial facts selected from each filing, and metadata for about 2 million filings. The column names in the archive are the original working names; `docs/data_dictionary.csv` maps them to the names used here.
+A separate **audit archive** (about 1.4 GB) is attached to [release 1.0.0](https://github.com/NathanZane/us-bankruptcy-dataset/releases/tag/v1.0.0) for anyone who wants to go deeper. Later versions are built from the same archive. It holds the full candidate frame of 4.1 million company-months with the reason each one was included or excluded, the raw financial facts selected from each filing, and metadata for about 2 million filings. The column names in the archive are the original working names; `docs/data_dictionary.csv` maps them to the names used here.
 
-### Two updates on top of the audit package
+### Three updates on top of the audit package
 
-The archive's main tables were frozen in October 2026 with 159,972 usable rows. This version adds 31,283 rows and removes 8, through two changes that are kept as separate files in the archive's `updates` folder and applied by the build script:
+The archive's main tables were frozen in October 2026 with 159,972 usable rows. This version adds 31,295 rows and removes 8, through three changes applied by the build script. The first two are kept as separate files in the archive's `updates` folder, the third is [`scripts/event_additions.csv`](scripts/event_additions.csv) in this repository:
 
 - **More 10-K cover pages (18,788 rows).** The cover pages of 5,808 annual reports filed from 2017 to mid-2019 had not been read, which left March 2018 to July 2019 with only 56 to 357 rows a month. They were downloaded from SEC EDGAR and read with the same parser and the same rules as before. The 8 removed rows are months where a newly read cover page replaced older evidence and did not confirm the listing.
 - **Longer confirmation window for label 0 (12,495 rows).** A 0 used to require a periodic report filed after the 12 months and within 90 days. Companies with a December year end file their next report, the 10-K, in March, so about half of all November rows were dropped. The window is now 190 days, which is the longest gap between reports that the rule allows anyway.
+- **Two petitions found later (12 rows, version 1.1.0).** The petitions of AgileThought, Inc. and CEC Entertainment, Inc. were added to `bankruptcy_events`. The build script labels the months before an added petition with the rule the archive applies to every petition: the petition falls within the 12 months after the month end, the month met the starting conditions, and the source was published within 90 days after those 12 months. This adds the 12 AgileThought months from August 2022 to July 2023 to the `test` split as positive rows. CEC Entertainment adds no rows, because it did not meet inclusion rule 2 after 2013. No existing row changes.
 
 The labels, features and splits of the other 159,964 rows are unchanged. Before applying the updates, the build script checks that its rules reproduce the frozen tables exactly.
 
@@ -248,7 +250,7 @@ Credit is not required, but if you use the dataset, please cite it:
   author       = {NathanZane},
   title        = {US Bankruptcy Dataset},
   year         = {2026},
-  version      = {1.0.0},
+  version      = {1.1.0},
   howpublished = {\url{https://github.com/NathanZane/us-bankruptcy-dataset}}
 }
 ```

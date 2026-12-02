@@ -4,10 +4,13 @@ Inputs (not part of this repository):
   --package      extracted audit package (the "full audit archive" release asset)
   --submissions  SEC bulk submissions.zip (https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip)
 
-  --updates      the two documented updates to the audit package (default: <package>/updates):
+  --updates      the two documented updates to the audit package (default: the folder
+                 "updates" next to the package folder, as in the audit archive):
                  eligibility_changes.parquet (months whose eligibility changes after
                  reading more 10-K cover pages) and endpoint_overlay.parquet (negative
                  labels confirmed by a periodic report within 190 instead of 90 days)
+  --event-additions  bankruptcy petitions found after the audit package was frozen
+                 (default: scripts/event_additions.csv in this repository)
 
 Outputs: data/company_months, data/companies, data/bankruptcy_events (Parquet and
 CSV), data/summary.json, data/SHA256SUMS, docs/data_dictionary.csv and
@@ -115,7 +118,47 @@ def join_list(v):
 CANDIDATE_COLS = ["cik", "cutoff_date", "financial_core_usable", "elig_source_indicated_no_floor_eligible", "outcome_native_core_label",
                   "outcome_label_information_date_proxy", "outcome_required_original_clock_unknown", "outcome_horizon_end", "outcome_negative_blocker_mask",
                   "outcome_core_event_ids", "calendar_partition", "split_label_information_deadline", "feature_stock_filing_key", "feature_annual_filing_key",
-                  LABEL_SRC, "evaluation_usable", "final_refit_eligible"]
+                  LABEL_SRC, "evaluation_usable", "final_refit_eligible",
+                  "outcome_origin_blocker_mask", "outcome_at_risk_for_issuer_petition", "outcome_common_maturity_date"]
+
+
+def read_event_additions(path):
+    """Petitions added after the audit package was frozen, in the column layout of bankruptcy_events."""
+    add = pd.read_csv(path, dtype="string", keep_default_na=True)
+    assert list(add.columns) == [c for c, _, _ in EVENTS_DOC][:-2], "event_additions.csv must have the columns of bankruptcy_events without the last two"
+    assert add["event_id"].is_unique and add["chapter"].isin(["7", "11", "15"]).all()
+    for col in ("event_date_earliest", "event_date_latest", "source_filing_date"):
+        assert add[col].notna().all(), col
+    return add
+
+
+def apply_event_additions(c, label, info, added, source_cutoff):
+    """Third update: label the months before a petition that the audit package did not have.
+
+    The rule is the one the audit package applies to every petition (benchmark_policy.assess): a month is positive when
+    the petition lies after the month end and within its 12-month horizon, the month could be assessed at all (no
+    blocker on the starting conditions, company at risk, clocks known), and the source was published no later than
+    90 days after the horizon. The label counts as known from that date. Months at or after the petition get no label,
+    as for every other bankruptcy. A month that already carries a label is never changed.
+    """
+    cutoff, horizon, maturity = (pd.to_datetime(c[k]) for k in ("cutoff_date", "outcome_horizon_end", "outcome_common_maturity_date"))
+    event_ids = c["outcome_core_event_ids"].copy()
+    changed = pd.Series(False, index=c.index)
+    for e in added.itertuples():
+        lower, upper, published = pd.Timestamp(e.event_date_earliest), pd.Timestamp(e.event_date_latest), pd.Timestamp(e.source_filing_date)
+        assert published <= pd.Timestamp(source_cutoff), e.event_id
+        own = c["cik"] == e.cik
+        in_horizon = own & (cutoff < lower) & (upper <= horizon)
+        overlap = own & (lower <= horizon) & (upper > cutoff)   # the possible petition dates touch the month's horizon
+        assert not (overlap & label.notna()).any(), f"{e.event_id}: a month whose horizon contains the petition already has a label"
+        assert not (own & (cutoff >= lower) & label.notna()).any(), f"{e.event_id}: a month at or after the petition has a label"
+        ok = (in_horizon & (c["outcome_origin_blocker_mask"] == 0) & (c["outcome_at_risk_for_issuer_petition"] == 1)
+              & (c["outcome_required_original_clock_unknown"] == 0) & (published <= maturity))
+        label = label.where(~ok, 1)
+        info = info.where(~ok, maturity.where(maturity >= published, published).dt.strftime("%Y-%m-%d"))
+        event_ids = event_ids.where(~ok, json.dumps([e.event_id]))
+        changed |= ok
+    return label, info, event_ids, changed
 
 
 def derive(c, eligible, label, info, test_low, final_freeze):
@@ -128,7 +171,7 @@ def derive(c, eligible, label, info, test_low, final_freeze):
     return lab, in_split, in_refit
 
 
-def build_company_months(pkg, upd):
+def build_company_months(pkg, upd, added):
     contract = json.loads((pkg / "benchmark-contract.json").read_text(encoding="utf-8"))
     test_low = contract["evaluation"]["test_origins"][0]
     final_freeze = contract["evaluation"]["validation_label_cutoff_and_final_fit_freeze"]
@@ -169,7 +212,13 @@ def build_company_months(pkg, upd):
     assert (c.loc[late, "outcome_negative_blocker_mask"] == 4).all() and (c.loc[late, "outcome_required_original_clock_unknown"] == 0).all()
     label = c["outcome_native_core_label"].where(~late, 0)
     info = c["outcome_label_information_date_proxy"].where(~late, c["new_label_information_date"])
+    lab2, in_split2, in_refit2 = derive(c, eligible, label, info, test_low, final_freeze)
+    two_updates = int((in_split2 | in_refit2).sum())
+
+    # 3. Petitions found after the audit package was frozen (see the README section "Updates to the audit package").
+    label, info, c["outcome_core_event_ids"], by_event = apply_event_additions(c, label, info, added, source_cutoff)
     lab, in_split, in_refit = derive(c, eligible, label, info, test_low, final_freeze)
+    assert ((in_split | in_refit) | ~(in_split2 | in_refit2)).all() and lab[~by_event].fillna(-1).equals(lab2[~by_event].fillna(-1))  # rows are only added
     c[LABEL_SRC] = lab
     c["split"] = c["calendar_partition"].where(in_split, "refit_only")
     c["in_final_refit"] = in_refit
@@ -180,7 +229,10 @@ def build_company_months(pkg, upd):
     stats = {"rows_before_updates": len(before), "rows_after_updates": len(after), "rows_removed": len(before - after),
              "rows_added": len(after - before),
              "rows_added_by_new_cover_pages": int((new_elig & (in_split | in_refit)).sum()),
-             "rows_added_by_longer_confirmation_window_only": int((late & ~new_elig & (in_split | in_refit)).sum())}
+             "rows_added_by_longer_confirmation_window_only": int((late & ~new_elig & (in_split | in_refit)).sum()),
+             "rows_after_first_two_updates": two_updates,
+             "rows_added_by_added_petitions": int((by_event & (in_split | in_refit)).sum()),
+             "petitions_added": len(added)}
     refit_ciks = set(df.loc[df["in_final_refit"], "cik"])
     df["unseen_CIK_at_final_refit"] = (~df["cik"].isin(refit_ciks)).astype(int)
     df = df.rename(columns={f"model_{orig}": orig for orig, _, _ in FEATURES.values()})
@@ -214,10 +266,11 @@ def build_company_months(pkg, upd):
     return out, stats
 
 
-def build_events(pkg, cm):
+def build_events(pkg, cm, added):
     er = pq.read_table(pkg / "data" / "events" / "event_registry.parquet").to_pandas()
     used = set(x for v in cm["bankruptcy_event_id"].dropna() for x in v.split(";"))
-    assert used <= set(er["event_id"]), sorted(used - set(er["event_id"]))[:5]
+    assert not set(added["event_id"]) & set(er["event_id"])
+    assert used <= set(er["event_id"]) | set(added["event_id"]), sorted(used - set(er["event_id"]))[:5]
     ciks = set(cm["cik"])
     out = pd.DataFrame({
         "event_id": er["event_id"].astype("string"),
@@ -245,6 +298,13 @@ def build_events(pkg, cm):
     out["source_url"] = out["source_url"].fillna(index_url.where(first_acc.notna())).astype("string")
     filed = pd.Series(to_date(first_acc.map(fm)), index=out.index)
     out["source_filing_date"] = out["source_filing_date"].where(out["source_filing_date"].notna(), filed)
+    # The petitions added after the audit package was frozen.
+    extra = pd.DataFrame({k: added[k] for k in out.columns[:-2]})
+    for col in ("event_date", "event_date_earliest", "event_date_latest", "source_filing_date"):
+        extra[col] = to_date(extra[col])
+    extra["used_in_labels"] = extra["event_id"].isin(used)
+    extra["company_in_company_months"] = extra["cik"].isin(ciks)
+    out = pd.concat([out, extra.astype(out.dtypes.to_dict())], ignore_index=True)
     out = out.sort_values(["event_date", "cik", "event_id"]).reset_index(drop=True)
     assert list(out.columns) == [c for c, _, _ in EVENTS_DOC]
     return out
@@ -286,15 +346,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--package", required=True, type=Path)
     ap.add_argument("--submissions", required=True, type=Path)
-    ap.add_argument("--updates", type=Path, help="folder with eligibility_changes.parquet and endpoint_overlay.parquet (default: <package>/updates)")
+    ap.add_argument("--updates", type=Path, help="folder with eligibility_changes.parquet and endpoint_overlay.parquet (default: the folder 'updates' next to the package)")
+    ap.add_argument("--event-additions", type=Path, default=Path(__file__).resolve().parent / "event_additions.csv", help="petitions found after the audit package was frozen")
     ap.add_argument("--repo", default=Path(__file__).resolve().parents[1], type=Path)
     a = ap.parse_args()
     data, docs = a.repo / "data", a.repo / "docs"
     data.mkdir(exist_ok=True)
     docs.mkdir(exist_ok=True)
 
-    cm, stats = build_company_months(a.package, a.updates or a.package / "updates")
-    ev = build_events(a.package, cm)
+    added = read_event_additions(a.event_additions)
+    cm, stats = build_company_months(a.package, a.updates or a.package.parent / "updates", added)
+    ev = build_events(a.package, cm, added)
     co = build_companies(a.submissions, cm)
     write(cm, data / "company_months")
     write(co, data / "companies")
