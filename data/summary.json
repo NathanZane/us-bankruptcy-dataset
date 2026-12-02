@@ -1,23 +1,26 @@
 {
   "updates_to_audit_package": {
     "rows_before_updates": 159972,
-    "rows_after_updates": 191247,
+    "rows_after_updates": 191259,
     "rows_removed": 8,
-    "rows_added": 31283,
+    "rows_added": 31295,
     "rows_added_by_new_cover_pages": 18788,
-    "rows_added_by_longer_confirmation_window_only": 12495
+    "rows_added_by_longer_confirmation_window_only": 12495,
+    "rows_after_first_two_updates": 191247,
+    "rows_added_by_added_petitions": 12,
+    "petitions_added": 2
   },
   "company_months": {
-    "rows": 191247,
+    "rows": 191259,
     "companies": 3873,
     "first_month": "2010-01-31",
     "last_month": "2025-06-30",
-    "positive_rows": 2340
+    "positive_rows": 2352
   },
   "train_validation_test": {
-    "rows": 174519,
+    "rows": 174531,
     "companies": 3860,
-    "positive_rows": 2172
+    "positive_rows": 2184
   },
   "splits": {
     "refit_only": {
@@ -29,10 +32,10 @@
       "last_month": "2018-12-31"
     },
     "test": {
-      "rows": 80179,
+      "rows": 80191,
       "companies": 2731,
-      "positive_rows": 1212,
-      "positive_companies": 136,
+      "positive_rows": 1224,
+      "positive_companies": 137,
       "first_month": "2022-01-31",
       "last_month": "2025-06-30"
     },
@@ -79,21 +82,21 @@
     "with_sic": 3872
   },
   "bankruptcy_events": {
-    "rows": 929,
-    "used_in_labels": 269,
-    "episodes_used_in_labels": 269,
+    "rows": 931,
+    "used_in_labels": 270,
+    "episodes_used_in_labels": 270,
     "by_chapter": {
-      "11": 846,
+      "11": 848,
       "7": 73,
       "15": 6,
       "not recorded": 4
     },
     "used_in_labels_by_chapter": {
-      "11": 247,
+      "11": 248,
       "7": 21,
       "15": 1
     },
-    "of_companies_in_company_months": 310,
+    "of_companies_in_company_months": 312,
     "without_source_url": 0,
     "used_in_labels_without_source_url": 0
   },
@@ -154,14 +157,14 @@
       "positive_rows": 114
     },
     "2022": {
-      "rows": 22703,
+      "rows": 22708,
       "companies": 2320,
-      "positive_rows": 331
+      "positive_rows": 336
     },
     "2023": {
-      "rows": 23680,
-      "companies": 2307,
-      "positive_rows": 488
+      "rows": 23687,
+      "companies": 2308,
+      "positive_rows": 495
     },
     "2024": {
       "rows": 22759,
