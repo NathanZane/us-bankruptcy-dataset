@@ -229,7 +229,7 @@ Every number can be traced:
 2. `bankruptcy_event_id` links a positive row to `bankruptcy_events`, where `source_url` points to the document that reports the petition and `case_number` and `court` identify the case.
 3. [`scripts/build_release.py`](scripts/build_release.py) shows how these tables are derived from the audit archive, including the consistency checks that run on every build.
 
-A separate **audit archive** (about 1.4 GB) is attached to each release for anyone who wants to go deeper. It holds the full candidate frame of 4.1 million company-months with the reason each one was included or excluded, the raw financial facts selected from each filing, and metadata for about 2 million filings. The column names in the archive are the original working names; `docs/data_dictionary.csv` maps them to the names used here.
+A separate **audit archive** (about 1.4 GB) is attached to [release 1.0.0](https://github.com/NathanZane/us-bankruptcy-dataset/releases/tag/v1.0.0) for anyone who wants to go deeper. Later versions are built from the same archive. It holds the full candidate frame of 4.1 million company-months with the reason each one was included or excluded, the raw financial facts selected from each filing, and metadata for about 2 million filings. The column names in the archive are the original working names; `docs/data_dictionary.csv` maps them to the names used here.
 
 ### Three updates on top of the audit package
 
